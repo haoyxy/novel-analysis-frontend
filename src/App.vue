@@ -197,10 +197,10 @@ const handleLogout = () => {
   inset: 0;
   background: linear-gradient(
       125deg,
-      rgba(0, 255, 209, 0.2),
-      rgba(0, 85, 255, 0.12)
+      rgba(99, 245, 200, 0.12),
+      rgba(128, 168, 255, 0.08)
     ),
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2), transparent);
+    radial-gradient(circle at 20% 20%, rgba(99, 245, 200, 0.08), transparent);
   filter: blur(40px);
   opacity: 0.8;
 }
@@ -217,7 +217,7 @@ const handleLogout = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--card-border);
   padding-bottom: 16px;
   margin-bottom: 16px;
   gap: 12px;
@@ -251,10 +251,16 @@ const handleLogout = () => {
   color: var(--text-muted);
   border-radius: 999px;
   margin: 0 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-menu :deep(.el-menu-item:hover) {
+  color: var(--text-strong);
+  background: var(--bg-surface);
 }
 
 .nav-menu :deep(.el-menu-item.is-active) {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(99, 245, 200, 0.16);
   color: var(--text-strong);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }

@@ -205,7 +205,8 @@ onMounted(fetchWorks)
 }
 
 .upload-area {
-  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border: 1px dashed var(--border-stronger);
+  background: var(--bg-surface);
 }
 
 .card-header {
