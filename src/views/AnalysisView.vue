@@ -2,11 +2,13 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { analyzeText, listWorks, reanalyzeWork } from '@/services/api'
+import { downloadFile } from '@/utils/download'
 
 const loading = ref(false)
 const worksLoading = ref(false)
 const analysis = ref(null)
 const works = ref([])
+const downloadFormat = ref('json')
 
 const textForm = reactive({
   text: '主角在地底赛博城与宿命对抗，团队合作的高潮段落。'
@@ -58,6 +60,20 @@ const metrics = computed(() => {
   return result
 })
 
+const hasAnalysis = computed(() => !!analysis.value)
+
+const tableCandidate = computed(() => {
+  if (!analysis.value || typeof analysis.value !== 'object') return null
+  const values = Object.values(analysis.value)
+  const structuredArray = values.find(
+    (item) =>
+      Array.isArray(item) &&
+      item.length > 0 &&
+      item.every((row) => row && typeof row === 'object' && !Array.isArray(row))
+  )
+  return structuredArray || null
+})
+
 const handleFile = (file) => {
   selectedFile.value = file
   return false
@@ -69,6 +85,81 @@ const normalizePercent = (value) => {
   if (Number.isNaN(num)) return '--'
   const normalized = num > 1 ? num : num * 100
   return `${normalized.toFixed(1)}%`
+}
+
+const formatFilename = (ext) => {
+  const pad = (num) => `${num}`.padStart(2, '0')
+  const now = new Date()
+  const rawTitle = analysis.value?.title || analysis.value?.name || analysis.value?.workTitle
+  const safeTitle = rawTitle
+    ? rawTitle
+        .toString()
+        .normalize('NFKD')
+        .replace(/[^\w\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .slice(0, 40)
+    : ''
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(
+    now.getHours()
+  )}-${pad(now.getMinutes())}`
+  const titlePart = safeTitle ? `_${safeTitle}` : ''
+  return `novel-analysis${titlePart}_${stamp}.${ext}`
+}
+
+const buildTextPayload = () => {
+  const segments = []
+  const title = analysis.value?.title || analysis.value?.name
+  if (title) segments.push(`标题：${title}`)
+  if (analysis.value?.summary) segments.push(`摘要：${analysis.value.summary}`)
+  if (metrics.value.length) {
+    segments.push(
+      '核心指标：',
+      ...metrics.value.map((item) =>
+        item.percent ? `- ${item.label}: ${normalizePercent(item.value)}` : `- ${item.label}: ${item.value}`
+      )
+    )
+  }
+  if (keywordList.value.length) {
+    segments.push(`关键词：${keywordList.value.map((tag) => tag.word).join(' / ')}`)
+  }
+  segments.push('', '原始 JSON：', JSON.stringify(analysis.value, null, 2))
+  return segments.join('\n')
+}
+
+const buildCsvPayload = () => {
+  const table = tableCandidate.value
+  if (!table || table.length === 0) return ''
+  const headers = Array.from(new Set(table.flatMap((row) => Object.keys(row))))
+  const escapeCell = (value) => {
+    if (value === null || value === undefined) return ''
+    const cell = typeof value === 'object' ? JSON.stringify(value) : String(value)
+    return /[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell
+  }
+  const rows = table.map((row) => headers.map((key) => escapeCell(row[key])).join(','))
+  return [headers.join(','), ...rows].join('\n')
+}
+
+const downloadResult = () => {
+  if (!analysis.value) {
+    ElMessage.warning('请先完成分析')
+    return
+  }
+  const format = downloadFormat.value
+  const filename = formatFilename(format === 'txt' ? 'txt' : format)
+  if (format === 'csv' && (!tableCandidate.value || tableCandidate.value.length === 0)) {
+    ElMessage.warning('当前结果没有可导出的表格数据')
+    return
+  }
+  const payload =
+    format === 'json'
+      ? JSON.stringify(analysis.value, null, 2)
+      : format === 'txt'
+        ? buildTextPayload()
+        : buildCsvPayload()
+  const mime =
+    format === 'json' ? 'application/json' : format === 'csv' ? 'text/csv' : 'text/plain'
+  downloadFile(payload, filename, mime)
 }
 
 const runAnalysis = async () => {
@@ -160,8 +251,26 @@ onMounted(() => {
     <el-card class="glass-panel result-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span>分析结果</span>
-          <el-tag v-if="analysis?.title" type="warning" round>{{ analysis.title }}</el-tag>
+          <div class="card-title">
+            <span>分析结果</span>
+            <el-tag v-if="analysis?.title" type="warning" round>{{ analysis.title }}</el-tag>
+          </div>
+          <div class="result-actions">
+            <el-select
+              v-model="downloadFormat"
+              size="small"
+              placeholder="选择格式"
+              :disabled="!hasAnalysis"
+              class="format-select"
+            >
+              <el-option label="JSON" value="json" />
+              <el-option label="TXT / Markdown" value="txt" />
+              <el-option label="CSV" value="csv" :disabled="!tableCandidate" />
+            </el-select>
+            <el-button type="primary" plain size="small" :disabled="!hasAnalysis" @click="downloadResult">
+              下载结果
+            </el-button>
+          </div>
         </div>
       </template>
       <div class="result-body" v-loading="loading">
@@ -264,13 +373,32 @@ onMounted(() => {
 
 .summary {
   margin-bottom: 12px;
-  color: var(--text-muted);
+  color: var(--text-strong);
+  line-height: 1.6;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-strong);
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.format-select {
+  width: 160px;
 }
 
 .metrics {
@@ -280,9 +408,10 @@ onMounted(() => {
 }
 
 .metric {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-surface-strong);
   padding: 12px;
   border-radius: 12px;
+  border: 1px solid var(--card-border);
 }
 
 .metric-head {
@@ -304,6 +433,9 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+  background: var(--bg-surface-strong);
 }
 
 .placeholder.small {
@@ -315,5 +447,22 @@ onMounted(() => {
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+@media (max-width: 720px) {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .result-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .format-select {
+    width: 100%;
+  }
 }
 </style>

@@ -1,21 +1,61 @@
 @import './base.css';
 
 :root {
-  --brand-bg: radial-gradient(circle at 20% 20%, #2ee6ff, transparent 55%),
-    radial-gradient(circle at 80% 0%, #755bea, transparent 45%),
-    linear-gradient(135deg, #050c1a 0%, #0c192c 40%, #020810 100%);
-  --card-blur: rgba(255, 255, 255, 0.1);
-  --card-border: rgba(255, 255, 255, 0.2);
-  --text-strong: #f4f6ff;
-  --text-muted: #b0c3ff;
-  --brand-primary: #48e5c2;
-  --brand-secondary: #758bff;
+  --bg-page: #05070f;
+  --bg-surface: #0f1628;
+  --bg-surface-strong: #131f35;
+  --bg-surface-soft: #0a111f;
+  --brand-bg: radial-gradient(circle at 20% 20%, rgba(99, 245, 200, 0.2), transparent 52%),
+    radial-gradient(circle at 80% 8%, rgba(128, 168, 255, 0.18), transparent 42%),
+    linear-gradient(135deg, #050b18 0%, #0b1427 42%, #050a14 100%);
+  --card-blur: rgba(12, 18, 36, 0.78);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --text-strong: #e8ecff;
+  --text-muted: #9fb3df;
+  --text-placeholder: #7787b2;
+  --brand-primary: #63f5c8;
+  --brand-secondary: #80a8ff;
+  --border-strong: #1f2a45;
+  --border-stronger: #2c3a5e;
+  --shadow-strong: 0 20px 60px rgba(0, 0, 0, 0.6);
+
+  /* Element Plus overrides for dark mode */
+  --el-color-primary: var(--brand-primary);
+  --el-color-success: #7cefb8;
+  --el-color-warning: #f6d06b;
+  --el-color-danger: #ff8d8d;
+  --el-color-info: var(--brand-secondary);
+  --el-bg-color: var(--bg-surface);
+  --el-bg-color-overlay: #121c32;
+  --el-text-color-primary: var(--text-strong);
+  --el-text-color-regular: #c8d4f2;
+  --el-text-color-secondary: var(--text-muted);
+  --el-text-color-placeholder: var(--text-placeholder);
+  --el-border-color: var(--border-strong);
+  --el-border-color-light: #1a2742;
+  --el-border-color-lighter: #162138;
+  --el-fill-color-blank: var(--bg-surface);
+  --el-fill-color-light: #121a2d;
+  --el-fill-color-lighter: #10182b;
+  --el-input-bg-color: #0f1726;
+  --el-input-border-color: var(--border-strong);
+  --el-input-hover-border-color: var(--brand-primary);
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--text-muted);
+  --el-menu-hover-text-color: var(--text-strong);
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.08);
+  --el-mask-color: rgba(0, 0, 0, 0.75);
+  --el-table-border-color: var(--border-strong);
+  --el-table-row-hover-bg-color: rgba(128, 168, 255, 0.1);
+  --el-table-header-bg-color: #121c32;
+  --el-table-bg-color: var(--bg-surface);
 }
 
 body {
   margin: 0;
   color: var(--text-strong);
-  background: #030711;
+  background: var(--bg-page);
+  text-rendering: optimizeLegibility;
 }
 
 #app {
@@ -30,16 +70,121 @@ a {
   text-decoration: none;
 }
 
-.glass-panel {
+.glass-panel,
+.el-card {
   background: var(--card-blur);
   border: 1px solid var(--card-border);
   border-radius: 20px;
   backdrop-filter: blur(18px);
-  box-shadow: 0 20px 60px rgba(5, 11, 40, 0.45);
+  box-shadow: var(--shadow-strong);
+}
+
+.glass-panel {
+  color: var(--text-strong);
 }
 
 .gradient-text {
   background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
   -webkit-background-clip: text;
   color: transparent;
+}
+
+.el-card__header {
+  border-bottom-color: var(--card-border);
+  color: var(--text-strong);
+}
+
+.el-divider {
+  border-color: var(--card-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+.el-input__wrapper,
+.el-textarea__inner {
+  background: var(--el-input-bg-color);
+  color: var(--text-strong);
+  border-color: transparent;
+}
+
+.el-input__wrapper:hover,
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--brand-primary) inset;
+}
+
+.el-select__wrapper {
+  background: var(--el-input-bg-color);
+  border-color: var(--el-input-border-color);
+}
+
+.el-table,
+.el-table__inner-wrapper,
+.el-table__expanded-cell {
+  background-color: var(--bg-surface);
+  color: var(--text-strong);
+}
+
+.el-table th.el-table__cell {
+  background: var(--el-table-header-bg-color);
+  color: var(--text-strong);
+}
+
+.el-table tr {
+  background: var(--bg-surface);
+}
+
+.el-table td,
+.el-table th.is-leaf {
+  border-color: var(--border-strong);
+}
+
+.el-table__body tr:hover > td {
+  background: rgba(99, 245, 200, 0.08);
+}
+
+.el-upload-dragger {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+.el-upload-dragger:hover {
+  border-color: var(--brand-primary);
+  background: var(--bg-surface-strong);
+}
+
+.el-dialog {
+  background: var(--bg-surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-strong);
+}
+
+.el-dropdown-menu {
+  background: var(--bg-surface);
+  border-color: var(--card-border);
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover {
+  background: rgba(99, 245, 200, 0.08);
+  color: var(--text-strong);
+}
+
+.el-select-dropdown {
+  background: var(--bg-surface);
+  border-color: var(--card-border);
+  color: var(--text-strong);
+}
+
+.el-select-dropdown__item {
+  color: var(--text-strong);
+}
+
+.el-select-dropdown__item.hover,
+.el-select-dropdown__item.selected {
+  background: var(--bg-surface-strong);
+  color: var(--text-strong);
 }
